@@ -1,0 +1,90 @@
+/* ===== Revisor APA · estilos propios (la base viene de estilos.css, compartida con Tesis y Biblioteca) ===== */
+[hidden] { display: none !important; }
+html { --gato-destacada: url("../img/gatos/caja-sticker.webp"); --gato-pie: url("../img/gatos/bolsa-sticker.webp"); }
+
+.intro-revisor { min-height: 210px; cursor: pointer; outline-offset: 4px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.intro-revisor .destacada-detalle { max-width: 620px; font-size: 14px; line-height: 1.45; }
+.intro-revisor .botones-fila { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.intro-revisor .boton { color: var(--texto); }
+.intro-revisor .claro-sobre-acento { color: inherit; opacity: 0.9; }
+.intro-revisor .claro-sobre-acento:hover { background: rgb(255 255 255 / 0.12); }
+.intro-revisor.encima { transform: scale(1.01); box-shadow: 0 0 0 3px var(--warm, var(--acento)); }
+html[data-estilo="daylight"] .intro-revisor .claro-sobre-acento:hover { background: var(--superficie); }
+.privado { margin: 10px 4px 0; }
+
+.que-reviso { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.tarjeta-mini { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: var(--radio); background: var(--superficie); border: 1px solid var(--borde); }
+.tarjeta-mini b { font-family: var(--font-display); font-weight: 500; font-size: 15.5px; }
+.tarjeta-mini span { color: var(--texto-2); font-size: 13.5px; }
+
+.lista-recientes { display: flex; flex-direction: column; gap: 6px; }
+.reciente { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: var(--radio-chico); background: var(--superficie); border: 1px solid var(--borde); font-size: 14px; }
+.reciente .nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.reciente small { color: var(--texto-3); white-space: nowrap; }
+.reciente .malas { color: var(--riesgo); font-weight: 600; white-space: nowrap; }
+.reciente .bien { color: var(--bien); font-weight: 600; white-space: nowrap; }
+
+#titulo-archivo { overflow-wrap: anywhere; }
+.cifras b.bien { color: var(--bien); }
+.cifras b.cuidado { color: var(--cuidado); }
+.cifras > div.pulsable { cursor: pointer; }
+.cifras > div.pulsable:hover { border-color: var(--acento); }
+
+.grupo-avisos h2 { margin-top: 22px; }
+.aviso-revision { align-items: flex-start; }
+.aviso-revision small { display: block; color: var(--texto-2); font-size: 12.8px; margin-top: 3px; overflow-wrap: anywhere; }
+.aviso-revision[data-tipo="idea"] { border-left-color: var(--acento); }
+.aviso-revision .categoria { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texto-3); font-weight: 600; margin-bottom: 2px; display: block; }
+.aviso-revision .boton.chico, .boton.chico { padding: 4px 10px; font-size: 13px; }
+.todo-bien { text-align: center; padding: 34px 20px; border: 1px dashed var(--borde); border-radius: var(--radio); }
+.todo-bien b { font-size: 17px; font-family: var(--font-display); }
+.todo-bien p { color: var(--texto-2); margin: 8px auto 0; max-width: 520px; }
+
+/* Citas y referencias */
+.tabla-refs { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabla-refs th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--texto-3); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--borde); }
+.tabla-refs td { padding: 9px 8px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.tabla-refs tr { cursor: pointer; }
+.tabla-refs tr:hover td { background: var(--superficie); }
+.tabla-refs td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.tabla-refs td.num.cero { color: var(--riesgo); }
+.ref-texto { font-family: var(--serif); line-height: 1.4; padding-left: 1.2em; text-indent: -1.2em; }
+.marca-estado { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--bien); vertical-align: 1px; }
+.marca-estado.mal { background: var(--riesgo); }
+.marca-estado.cuidado { background: var(--cuidado); }
+.tabla-caja { overflow-x: auto; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 4px 8px; }
+.lista-sueltas { display: flex; flex-wrap: wrap; gap: 6px; }
+.cita-suelta { border: 1px solid color-mix(in srgb, var(--riesgo) 40%, transparent); color: var(--riesgo); background: color-mix(in srgb, var(--riesgo) 8%, transparent); border-radius: 99px; padding: 4px 12px; font-size: 13.5px; cursor: pointer; }
+
+/* Documento */
+.documento { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 22px clamp(14px, 4vw, 44px); font-family: "Times New Roman", var(--serif); font-size: 16px; line-height: 1.75; max-width: 860px; }
+.documento p { margin: 0 0 0.5em; text-indent: 0; }
+.documento p.cuerpo { text-indent: 1.27em; }
+.documento p.titulo { font-weight: 700; text-indent: 0; margin-top: 0.9em; }
+.documento p.titulo.n1 { text-align: center; }
+.documento p.centrado { text-align: center; text-indent: 0; }
+.documento p.ref { padding-left: 2em; text-indent: -2em; }
+.documento p.ref.con-avisos { background: color-mix(in srgb, var(--cuidado) 10%, transparent); border-radius: 6px; }
+.documento p.ref.sin-citar { background: color-mix(in srgb, var(--riesgo) 10%, transparent); border-radius: 6px; }
+.documento p.en-tabla { font-size: 14px; color: var(--texto-2); text-indent: 0; padding-left: 10px; border-left: 2px solid var(--borde); margin: 0; }
+.documento p.vacio-doc { height: 0.6em; margin: 0; }
+.documento p.foco { animation: foco 2.2s ease; border-radius: 6px; }
+@keyframes foco { 0%, 40% { background: color-mix(in srgb, var(--acento) 28%, transparent); } 100% { background: transparent; } }
+.documento .cita { border-bottom: 2px solid var(--bien); cursor: pointer; border-radius: 2px; }
+.documento .cita.mal { border-bottom-color: var(--riesgo); background: color-mix(in srgb, var(--riesgo) 12%, transparent); }
+.documento .cita.cuidado { border-bottom-color: var(--cuidado); background: color-mix(in srgb, var(--cuidado) 12%, transparent); }
+.documento .marca-texto { background: color-mix(in srgb, var(--cuidado) 22%, transparent); border-radius: 2px; }
+.documento .separador-notas { border-top: 1px solid var(--borde); margin: 1.4em 0 0.6em; padding-top: 0.6em; font-family: var(--fuente); font-size: 12px; color: var(--texto-3); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.caja-texto { width: 100%; min-height: 240px; border: 1px solid var(--borde); border-radius: var(--radio-chico); background: var(--fondo); padding: 10px 12px; resize: vertical; font-size: 14px; line-height: 1.5; }
+.detalle-lista { margin: 8px 0 0; padding-left: 18px; }
+.detalle-lista li { margin: 4px 0; font-size: 14px; }
+.detalle-ref { font-family: var(--serif); background: var(--fondo); border-radius: var(--radio-chico); padding: 10px 12px 10px 2.2em; text-indent: -1.2em; font-size: 14.5px; line-height: 1.45; }
+
+@media (max-width: 760px) {
+  .barra-inferior.barra-tres { grid-template-columns: repeat(3, 1fr); }
+  .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cabeza .boton { flex: 1; justify-content: center; }
+  .intro-revisor { min-height: 230px; }
+  .tabla-refs td.ocultar-movil, .tabla-refs th.ocultar-movil { display: none; }
+}

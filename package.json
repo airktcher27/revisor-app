@@ -1,0 +1,6 @@
+{
+  "name": "revisor-apa",
+  "private": true,
+  "type": "module",
+  "scripts": { "probar": "node --test pruebas/*.test.mjs" }
+}
