@@ -2,7 +2,7 @@
 // Puro (sin DOM): se prueba con `npm run probar`.
 // analizar(doc, { idioma }) → { idioma, citas, referencias, etiquetas, avisos, cifras, rango }
 
-export const VERSION_REVISOR = "0.1.0";
+export const VERSION_REVISOR = "0.2.0";
 
 // ---------- utilidades ----------
 export const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

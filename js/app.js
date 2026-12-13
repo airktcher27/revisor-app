@@ -19,6 +19,12 @@ const ESTILOS = [
   { id: "tinta", nombre: "Tinta", muestra: ["#ffffff", "#111111", "#e4e3de", "#111111"], letra: "Montserrat, Nunito, sans-serif", peso: 800,
     fuentes: "family=Montserrat:wght@500;600;700;800&family=Nunito:wght@400;600;700;800" },
 ];
+// Sobrio viene de la base común (js/apariencia.js); su letra va dentro de la app, sin Google Fonts.
+if (window.Apariencia?.ESTILO_SOBRIO) ESTILOS.push(window.Apariencia.ESTILO_SOBRIO);
+const Mov = () => window.Movimiento;
+// Cambio de estilo o modo con el círculo de la base (efecto 11), o directo si no está.
+const conCirculo = (evento, cambio) => (Mov()?.cambiarTema ? Mov().cambiarTema(evento, cambio) : cambio());
+const CHECK = (clase) => `<svg class="${clase}" viewBox="0 0 24 24" aria-hidden="true"><path class="mv-trazo" pathLength="1" d="M4 12.5 9 17.5 20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const leer = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch { return def; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const preferencias = () => ({ tema: "auto", idioma: "auto", ...leer("revisor:preferencias", {}) });
@@ -34,8 +40,11 @@ function aplicarApariencia() {
   raiz.dataset.estilo = estilo.id;
   raiz.dataset.modo = modo;
   raiz.dataset.tema = modo === "claro" ? "claro" : "oscuro";
-  const href = `https://fonts.googleapis.com/css2?${estilo.fuentes}&display=swap`;
-  if ($("#fuentes-estilo").href !== href) $("#fuentes-estilo").href = href;
+  const enlace = $("#fuentes-estilo");
+  if (estilo.fuentes) {
+    const href = `https://fonts.googleapis.com/css2?${estilo.fuentes}&display=swap`;
+    if (enlace.href !== href) enlace.href = href;
+  } else enlace.removeAttribute("href");
   const fondo = getComputedStyle(raiz).getPropertyValue("--bg").trim() || "#1a1d18";
   $('meta[name="theme-color"]').setAttribute("content", fondo);
   guardar("revisor:apariencia", { tema, estilo: estilo.id, fondo });
@@ -46,12 +55,13 @@ $("#deco-panel").innerHTML = Array.from({ length: 21 }, (_, i) => `<circle cx="$
 // ---------- estado ----------
 const estado = { doc: null, inf: null, nombre: "", filtro: "todo" };
 
-function toast(texto) {
+function toast(texto, { check = false } = {}) {
   const t = $("#toast");
-  t.textContent = texto;
+  t.classList.remove("mv-sale");
+  t.innerHTML = (check ? CHECK("check-aviso") : "") + escapar(texto);
   t.hidden = false;
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => (t.hidden = true), 2600);
+  toast.t = setTimeout(() => (Mov()?.ocultar ? Mov().ocultar(t) : (t.hidden = true)), 2600);
 }
 
 // ---------- cargar ----------
@@ -87,9 +97,7 @@ function mostrar(doc, nombre) {
   estado.filtro = "todo";
   recalcular();
   guardarReciente();
-  location.hash = "avisos";
-  pintarVista();
-  window.scrollTo(0, 0);
+  irA("avisos").then(() => window.scrollTo(0, 0));
 }
 function recalcular() {
   estado.inf = analizar(estado.doc, { idioma: preferencias().idioma });
@@ -108,7 +116,7 @@ function pintarRecientes() {
   if (!lista.length) { $("#recientes").innerHTML = ""; return; }
   const fecha = (t) => new Date(t).toLocaleDateString("es-CO", { day: "numeric", month: "short" }) + " · " + new Date(t).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" });
   $("#recientes").innerHTML = `<h2 class="titulo-seccion">Revisiones recientes</h2><div class="lista-recientes">${lista.slice(0, 6).map((r) => `
-    <div class="reciente"><span class="nombre">${escapar(r.nombre)}</span>
+    <div class="reciente mv-aparece"><span class="nombre">${escapar(r.nombre)}</span>
       ${r.errores ? `<span class="malas">${r.errores} para corregir</span>` : `<span class="bien">sin errores</span>`}
       <small>${r.citas} citas · ${r.referencias} ref. · ${fecha(r.fecha)}</small></div>`).join("")}</div>
     <p class="ayuda-chica">Para volver a ver una, suelta el Word otra vez: no guardo el texto.</p>`;
@@ -125,10 +133,10 @@ function pintarResultado() {
   $("#titulo-archivo").textContent = estado.nombre.replace(/\.docx$/i, "");
   $("#resumen-archivo").textContent = `${c.palabras.toLocaleString("es-CO")} palabras · ${c.tablas} ${c.tablas === 1 ? "tabla" : "tablas"} · ${c.figuras} ${c.figuras === 1 ? "figura" : "figuras"} · en ${inf.idioma === "en" ? "inglés" : "español"}`;
   $("#cifras").innerHTML = `
-    <div class="pulsable" data-ir="citas"><b>${c.citas}</b><span>citas en el texto${c.sinRef ? ` · <b class="riesgo" style="font-size:inherit">${c.sinRef} sin referencia</b>` : ""}</span></div>
-    <div class="pulsable" data-ir="citas"><b>${c.referencias}</b><span>referencias${c.sinCitar ? ` · <b class="riesgo" style="font-size:inherit">${c.sinCitar} sin citar</b>` : ""}</span></div>
-    <div class="pulsable" data-filtro-tipo="error"><b class="${c.errores ? "riesgo" : "bien"}">${c.errores}</b><span>para corregir</span></div>
-    <div class="pulsable" data-filtro-tipo="aviso"><b class="${c.revisar ? "cuidado" : "bien"}">${c.revisar}</b><span>para revisar</span></div>`;
+    <div class="pulsable mv-vivo" data-ir="citas"><b>${c.citas}</b><span>citas en el texto${c.sinRef ? ` · <b class="riesgo" style="font-size:inherit">${c.sinRef} sin referencia</b>` : ""}</span></div>
+    <div class="pulsable mv-vivo" data-ir="citas"><b>${c.referencias}</b><span>referencias${c.sinCitar ? ` · <b class="riesgo" style="font-size:inherit">${c.sinCitar} sin citar</b>` : ""}</span></div>
+    <div class="pulsable mv-vivo" data-filtro-tipo="error"><b class="${c.errores ? "riesgo" : "bien"}">${c.errores}</b><span>para corregir</span></div>
+    <div class="pulsable mv-vivo" data-filtro-tipo="aviso"><b class="${c.revisar ? "cuidado" : "bien"}">${c.revisar}</b><span>para revisar</span></div>`;
   $("#aviso-pegado").hidden = !doc.pegado;
   pintarAvisos();
   pintarCitas();
@@ -139,10 +147,10 @@ function pintarAvisos() {
   const { inf } = estado;
   const cuenta = (cat) => (cat === "todo" ? inf.avisos.length : inf.avisos.filter((a) => a.categoria === cat).length);
   $("#filtros").innerHTML = CATEGORIAS.filter(([k]) => k === "todo" || cuenta(k)).map(([k, n]) =>
-    `<button type="button" class="chip" data-filtro="${k}" aria-pressed="${estado.filtro === k}">${n} <span class="contador">${cuenta(k)}</span></button>`).join("");
+    `<button type="button" class="chip mv-presiona" data-filtro="${k}" aria-pressed="${estado.filtro === k}">${n} <span class="contador">${cuenta(k)}</span></button>`).join("");
   const lista = inf.avisos.filter((a) => estado.filtro === "todo" || a.categoria === estado.filtro);
   if (!inf.avisos.length) {
-    $("#lista-avisos").innerHTML = `<div class="todo-bien"><b>Todo en orden</b><p>Cada cita tiene su referencia y no encontré problemas de formato. Aun así, dale una última leída: hay cosas de APA que solo se ven a ojo, como las citas de comunicaciones personales.</p></div>`;
+    $("#lista-avisos").innerHTML = `<div class="todo-bien mv-aparece"><b>${CHECK("check-ok")}Todo en orden</b><p>Cada cita tiene su referencia y no encontré problemas de formato. Aun así, dale una última leída: hay cosas de APA que solo se ven a ojo, como las citas de comunicaciones personales.</p></div>`;
     return;
   }
   $("#lista-avisos").innerHTML = ["error", "aviso", "idea"].map((t) => {
@@ -151,9 +159,9 @@ function pintarAvisos() {
     return `<div class="grupo-avisos" id="grupo-${t}"><h2 class="titulo-seccion">${NOMBRES_TIPO[t]} <span class="contador">${l.length}</span></h2>
       <div class="lista-avisos">${l.map((a) => {
         const i = inf.avisos.indexOf(a);
-        return `<div class="aviso-revision" data-tipo="${t}">
+        return `<div class="aviso-revision mv-aparece" data-tipo="${t}">
           <div><span class="categoria">${NOMBRE_CAT[a.categoria] || ""}</span><p>${escapar(a.texto)}</p>${a.detalle ? `<small>${escapar(a.detalle)}</small>` : ""}</div>
-          ${a.parrafo !== null && a.parrafo !== undefined ? `<button type="button" class="boton chico" data-ver-aviso="${i}">Ver</button>` : ""}
+          ${a.parrafo !== null && a.parrafo !== undefined ? `<button type="button" class="boton chico mv-presiona" data-ver-aviso="${i}">Ver</button>` : ""}
         </div>`;
       }).join("")}</div></div>`;
   }).join("");
@@ -170,7 +178,7 @@ function pintarCitas() {
   }).join("");
   $("#panel-citas").innerHTML = `
     ${sueltas.length ? `<h2 class="titulo-seccion">Citas que no encuentro en la lista <span class="contador">${sueltas.length}</span></h2>
-      <div class="lista-sueltas">${sueltas.map((c) => `<button type="button" class="cita-suelta" data-cita="${c.id}">${escapar(c.bruto.length > 60 ? c.bruto.slice(0, 60) + "…" : c.bruto)}</button>`).join("")}</div>` : ""}
+      <div class="lista-sueltas">${sueltas.map((c) => `<button type="button" class="cita-suelta mv-presiona" data-cita="${c.id}">${escapar(c.bruto.length > 60 ? c.bruto.slice(0, 60) + "…" : c.bruto)}</button>`).join("")}</div>` : ""}
     <h2 class="titulo-seccion">Lista de referencias <span class="contador">${inf.referencias.length}</span></h2>
     ${inf.referencias.length ? `<div class="tabla-caja"><table class="tabla-refs"><thead><tr><th></th><th>Referencia</th><th>En el texto</th></tr></thead><tbody>${filas}</tbody></table></div>`
       : `<p class="vacio">No encontré la lista de referencias. Revisa que tenga un título «Referencias» y debajo las entradas con el año entre paréntesis.</p>`}
@@ -259,15 +267,14 @@ function abrirDetalleRef(id) {
   $("#dialogo-detalle").showModal();
 }
 function verEnDocumento(parrafo) {
-  location.hash = "documento";
-  requestAnimationFrame(() => {
+  irA("documento").then(() => requestAnimationFrame(() => {
     const el = $(`#documento [data-p="${parrafo}"]`);
     if (!el) return;
     el.scrollIntoView({ behavior: "smooth", block: "center" });
     el.classList.remove("foco");
     void el.offsetWidth;
     el.classList.add("foco");
-  });
+  }));
 }
 
 // ---------- vistas ----------
@@ -287,8 +294,25 @@ function pintarVista() {
     else a.removeAttribute("aria-current");
   }
   if (!vista) pintarRecientes();
+  if (!vista && vistaAnterior !== null) Mov()?.entrada?.($("#vista-inicio"));
+  vistaAnterior = vista;
 }
-window.addEventListener("hashchange", pintarVista);
+// Cambio de vista con la transición de la base (efecto 4): hacia la derecha al avanzar, a la izquierda al volver.
+let vistaAnterior = null;
+function cambiarVista() {
+  const h = location.hash.slice(1);
+  const nueva = estado.inf && VISTAS.includes(h) ? h : null;
+  if (nueva === vistaAnterior || !Mov()?.transicion) { pintarVista(); return Promise.resolve(); }
+  const orden = (v) => (v === null ? -1 : VISTAS.indexOf(v));
+  return Mov().transicion(() => pintarVista(), { direccion: orden(nueva) < orden(vistaAnterior) ? "atras" : "adelante" }).catch(() => {});
+}
+// Ir a una vista desde la app: deja la entrada en el historial (el botón Atrás sigue funcionando)
+// y avisa cuándo ya se ve, para poder bajar hasta un párrafo.
+function irA(vista) {
+  if (location.hash.slice(1) !== vista) history.pushState(null, "", vista ? "#" + vista : location.pathname);
+  return cambiarVista();
+}
+window.addEventListener("hashchange", cambiarVista);
 
 // ---------- eventos ----------
 const zona = $("#zona-soltar");
@@ -310,15 +334,15 @@ $("#boton-pegar").addEventListener("click", (e) => { e.stopPropagation(); $("#di
 $("#dialogo-pegar").addEventListener("close", () => {
   if ($("#dialogo-pegar").returnValue === "revisar") revisarTexto($("#texto-pegado").value);
 });
-$("#boton-otro").addEventListener("click", () => { location.hash = ""; history.replaceState(null, "", location.pathname); pintarVista(); });
+$("#boton-otro").addEventListener("click", () => { irA(""); });
 
 $("#vista-resultado").addEventListener("click", (e) => {
   const f = e.target.closest("[data-filtro]");
   if (f) { estado.filtro = f.dataset.filtro; pintarAvisos(); return; }
   const ft = e.target.closest("[data-filtro-tipo]");
-  if (ft) { location.hash = "avisos"; estado.filtro = "todo"; pintarAvisos(); requestAnimationFrame(() => $(`#grupo-${ft.dataset.filtroTipo}`)?.scrollIntoView({ behavior: "smooth" })); return; }
+  if (ft) { estado.filtro = "todo"; pintarAvisos(); irA("avisos").then(() => requestAnimationFrame(() => $(`#grupo-${ft.dataset.filtroTipo}`)?.scrollIntoView({ behavior: "smooth" }))); return; }
   const ir = e.target.closest("[data-ir]");
-  if (ir) { location.hash = ir.dataset.ir; return; }
+  if (ir) { irA(ir.dataset.ir); return; }
   const va = e.target.closest("[data-ver-aviso]");
   if (va) { verEnDocumento(estado.inf.avisos[Number(va.dataset.verAviso)].parrafo); return; }
   const ci = e.target.closest("[data-cita]");
@@ -327,7 +351,7 @@ $("#vista-resultado").addEventListener("click", (e) => {
   if (re) { abrirDetalleRef(re.dataset.ref); return; }
 });
 $("#boton-copiar").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(informeTexto(estado.inf, estado.nombre)); toast("Informe copiado"); }
+  try { await navigator.clipboard.writeText(informeTexto(estado.inf, estado.nombre)); toast("Informe copiado", { check: true }); }
   catch { toast("No pude copiar; usa «Descargar informe»"); }
 });
 $("#boton-descargar").addEventListener("click", () => {
@@ -347,21 +371,24 @@ function pintarAjustes() {
     <span class="nombre-estilo" style="font-family:${x.letra};font-weight:${x.peso}">${x.nombre}</span></button>`).join("");
   for (const b of $("#opciones-tema").children) b.setAttribute("aria-pressed", String(b.dataset.tema === p.tema));
   for (const b of $("#opciones-idioma").children) b.setAttribute("aria-pressed", String(b.dataset.idioma === p.idioma));
+  $("#seccion-tono").hidden = estiloActual() !== "sobrio";
+  if (window.Apariencia) {
+    Apariencia.pintarTonos($("#opciones-tono"));
+    Apariencia.pintarMovimiento($("#opciones-movimiento"));
+  } else $("#opciones-movimiento").closest(".ajustes-seccion").hidden = true;
 }
 $("#boton-ajustes").addEventListener("click", () => { pintarAjustes(); $("#dialogo-ajustes").showModal(); });
 $("#opciones-estilo").addEventListener("click", (e) => {
   const b = e.target.closest("[data-estilo]");
   if (!b) return;
   try { localStorage.setItem("apps:estilo", b.dataset.estilo); } catch {}
-  aplicarApariencia();
-  pintarAjustes();
+  conCirculo(e, () => { aplicarApariencia(); pintarAjustes(); });
 });
 $("#opciones-tema").addEventListener("click", (e) => {
   const b = e.target.closest("[data-tema]");
   if (!b) return;
   guardar("revisor:preferencias", { ...preferencias(), tema: b.dataset.tema });
-  aplicarApariencia();
-  pintarAjustes();
+  conCirculo(e, () => { aplicarApariencia(); pintarAjustes(); });
 });
 $("#opciones-idioma").addEventListener("click", (e) => {
   const b = e.target.closest("[data-idioma]");
@@ -373,6 +400,8 @@ $("#opciones-idioma").addEventListener("click", (e) => {
 $("#boton-borrar-recientes").addEventListener("click", () => { guardar("revisor:recientes", []); pintarRecientes(); toast("Lista borrada"); });
 $("#version").textContent = VERSION;
 
+// Tono o movimiento cambiados (aquí o en otra app): el color de la barra del celular sigue al tono.
+document.addEventListener("apariencia:cambio", () => aplicarApariencia());
 // El estilo puede cambiar en otra app abierta en otra pestaña.
 window.addEventListener("storage", (e) => { if (e.key === "apps:estilo") aplicarApariencia(); });
 

@@ -1,8 +1,11 @@
 // Permite abrir la app sin internet. Siempre intenta traer la versión nueva primero.
-const CACHE = "revisor-v0.1.0";
+const CACHE = "revisor-v0.2.0";
 const ARCHIVOS = [
   "./", "index.html", "css/temas.css", "css/estilos.css", "css/gatitos.css", "css/revisor.css",
-  "js/app.js", "js/apa.js", "js/docx.js",
+  "css/fuentes-sobrio.css", "css/movimiento.css",
+  "js/app.js", "js/apa.js", "js/docx.js", "js/apariencia.js", "js/movimiento.js",
+  "fuentes/plus-jakarta-sans-latin-wght-normal.woff2", "fuentes/plus-jakarta-sans-latin-wght-italic.woff2",
+  "fuentes/plus-jakarta-sans-latin-ext-wght-normal.woff2", "fuentes/plus-jakarta-sans-latin-ext-wght-italic.woff2",
   "manifest.webmanifest", "img/icono.svg", "img/icono-192.png",
   "img/gatos/caja-sticker.webp", "img/gatos/bolsa-sticker.webp",
 ];

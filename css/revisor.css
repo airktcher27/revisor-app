@@ -2,7 +2,7 @@
 [hidden] { display: none !important; }
 html { --gato-destacada: url("../img/gatos/caja-sticker.webp"); --gato-pie: url("../img/gatos/bolsa-sticker.webp"); }
 
-.intro-revisor { min-height: 210px; cursor: pointer; outline-offset: 4px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.intro-revisor { min-height: 210px; cursor: pointer; outline-offset: 4px; transition: transform 0.15s ease, box-shadow 0.15s ease, translate var(--dur-3, 0.3s) var(--ease-resorte, ease), scale var(--dur-1, 0.1s) ease; }
 .intro-revisor .destacada-detalle { max-width: 620px; font-size: 14px; line-height: 1.45; }
 .intro-revisor .botones-fila { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .intro-revisor .boton { color: var(--texto); }
@@ -88,3 +88,10 @@ html[data-estilo="daylight"] .intro-revisor .claro-sobre-acento:hover { backgrou
   .intro-revisor { min-height: 230px; }
   .tabla-refs td.ocultar-movil, .tabla-refs th.ocultar-movil { display: none; }
 }
+
+/* ----- 0.2.0: tema Sobrio y movimiento ----- */
+/* Check que se dibuja en el aviso de abajo y en «Todo en orden». */
+.toast .check-aviso, .todo-bien .check-ok { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; flex: none; }
+.todo-bien .check-ok { width: 20px; height: 20px; vertical-align: -4px; }
+/* Volver arriba: en el celular queda encima de la barra de abajo y del aviso. */
+@media (max-width: 760px) { :root { --mv-arriba-alto: 66px; } }

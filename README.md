@@ -1,6 +1,6 @@
 # Revisor APA
 
-**Versión 0.1.0** · Suelta tu Word y revisa las citas y el formato APA 7 antes de entregar.
+**Versión 0.2.0** · Suelta tu Word y revisa las citas y el formato APA 7 antes de entregar.
 
 Una app web que lee tu `.docx` **en el mismo navegador**: el archivo no se sube a ninguna parte y no necesita cuenta,
 token ni repo de datos. Funciona en el PC y en el celular, y sin internet una vez abierta.
@@ -31,7 +31,8 @@ Las notas al pie también cuentan. Con texto pegado revisa las citas y la lista,
 4. **Documento:** tu texto con las citas marcadas en verde (bien) o en rojo (sin referencia). Toca una para el detalle.
 5. **Copiar informe** o **Descargar informe** te da la lista en texto, para pegarla en Notas o mandársela a alguien.
 
-Ajustes: estilo (los cinco de tus apps, compartido con ellas), modo claro, oscuro o negro, e idioma del trabajo
+Ajustes: estilo (los seis de tus apps, Sobrio incluido, compartido con ellas), tono de Sobrio, movimiento
+(según el sistema, completo, suave o apagado), modo claro, oscuro o negro, e idioma del trabajo
 (cambia «y»/«and» y «s.f.»/«n.d.»). La lista de revisiones recientes guarda solo el nombre del archivo y las cifras.
 
 ## Publicarla (una sola vez)
@@ -53,6 +54,9 @@ No hay repo de datos ni secretos: la app no guarda tus trabajos.
 - `js/apa.js` hace toda la revisión, sin tocar la página. Se prueba con `npm run probar` (Node 20 o más nuevo).
 - `js/app.js` es la pantalla. Los estilos vienen de `css/temas.css`, `css/estilos.css` y `css/gatitos.css`
   (los mismos de Tesis y Biblioteca) más `css/revisor.css`.
+- Sobrio y el movimiento vienen de la base común `diseno-apps` (`css/temas.css`, `css/fuentes-sobrio.css`,
+  `css/movimiento.css`, `js/apariencia.js`, `js/movimiento.js`, `fuentes/`). No se editan aquí: se cambian allá y se
+  copian con `python3 herramientas/copiar.py ../revisor-app`.
 - `pruebas/crear_muestra.py` arma un Word con errores a propósito (necesita `python-docx`).
 
 ## Límites conocidos

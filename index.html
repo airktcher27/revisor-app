@@ -20,27 +20,34 @@
         panel: "family=Space+Grotesk:wght@400;500;600;700&family=DotGothic16",
         gatitos: "family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800",
         tinta: "family=Montserrat:wght@500;600;700;800&family=Nunito:wght@400;600;700;800",
+        sobrio: "",
       };
       const a = JSON.parse(localStorage.getItem("revisor:apariencia") || "{}");
       const raiz = document.documentElement;
       const pedido = a.estilo || localStorage.getItem("apps:estilo");
-      const estilo = FUENTES[pedido] ? pedido : "sereno";
+      const estilo = pedido && Object.prototype.hasOwnProperty.call(FUENTES, pedido) ? pedido : "sereno";
       const modo = a.tema === "claro" || a.tema === "oscuro" || a.tema === "negro" ? a.tema
         : (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro");
       raiz.dataset.estilo = estilo;
       raiz.dataset.modo = modo;
       raiz.dataset.tema = modo === "claro" ? "claro" : "oscuro";
-      document.getElementById("fuentes-estilo").href = "https://fonts.googleapis.com/css2?" + FUENTES[estilo] + "&display=swap";
+      const enlace = document.getElementById("fuentes-estilo");
+      if (FUENTES[estilo]) enlace.href = "https://fonts.googleapis.com/css2?" + FUENTES[estilo] + "&display=swap"; else enlace.removeAttribute("href");
       if (a.fondo) document.querySelector('meta[name="theme-color"]').setAttribute("content", a.fondo);
     } catch {}
   </script>
-  <link rel="stylesheet" href="css/temas.css?v=0.1.0">
-  <link rel="stylesheet" href="css/estilos.css?v=0.1.0">
-  <link rel="stylesheet" href="css/gatitos.css?v=0.1.0">
-  <link rel="stylesheet" href="css/revisor.css?v=0.1.0">
+  <script src="js/apariencia.js?v=0.2.0"></script>
+  <link rel="stylesheet" href="css/temas.css?v=0.2.0">
+  <link rel="stylesheet" href="css/fuentes-sobrio.css?v=0.2.0">
+  <link rel="stylesheet" href="css/movimiento.css?v=0.2.0">
+  <link rel="stylesheet" href="css/estilos.css?v=0.2.0">
+  <link rel="stylesheet" href="css/gatitos.css?v=0.2.0">
+  <link rel="stylesheet" href="css/revisor.css?v=0.2.0">
+  <script src="js/movimiento.js?v=0.2.0" defer></script>
 </head>
 <body>
-  <header class="barra">
+  <div class="mv-progreso" aria-hidden="true"></div>
+  <header class="barra mv-vt-cabecera">
     <div class="marca">
       <span class="marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v6M14 3v4h4M6 3v18h6M9 11h5M9 15h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="m14 18 2.2 2.2L21 15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <span class="marca-texto">Revisor APA</span>
@@ -51,14 +58,14 @@
       <a href="#documento" data-vista="documento">Documento</a>
     </nav>
     <div class="espaciador"></div>
-    <button id="boton-otro" class="boton fantasma" hidden>Revisar otro</button>
-    <button id="boton-ajustes" class="boton boton-icono" title="Ajustes" aria-label="Ajustes">⚙︎</button>
+    <button id="boton-otro" class="boton fantasma mv-presiona" hidden>Revisar otro</button>
+    <button id="boton-ajustes" class="boton boton-icono mv-presiona" title="Ajustes" aria-label="Ajustes">⚙︎</button>
   </header>
 
   <main>
     <!-- Inicio: soltar el Word -->
     <section id="vista-inicio" class="vista">
-      <div class="tarjeta-destacada intro-revisor" id="zona-soltar" tabindex="0" role="button" aria-label="Elegir un Word para revisar">
+      <div class="tarjeta-destacada intro-revisor mv-entra mv-vivo" style="--i:0" id="zona-soltar" tabindex="0" role="button" aria-label="Elegir un Word para revisar">
         <svg class="decorado" viewBox="0 0 220 150" aria-hidden="true">
           <g class="deco-sereno" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
             <path d="M40 150C80 105 125 70 205 22"/><path d="M98 98c-22-6-36-24-35-50 25 4 39 22 35 50z"/><path d="M132 72c-3-22 7-43 32-50 4 25-9 43-32 50z"/><path d="M126 106c18-14 43-14 58 4-18 14-43 14-58-4z"/>
@@ -71,22 +78,22 @@
           <span class="destacada-titulo">Suelta aquí tu Word</span>
           <span class="destacada-detalle">Reviso que cada cita esté en las referencias y al revés, el «et al.», los años, el formato de la lista, los títulos y la numeración de tablas y figuras.</span>
           <span class="botones-fila">
-            <button type="button" class="boton" id="boton-elegir">Elegir un .docx</button>
-            <button type="button" class="boton fantasma claro-sobre-acento" id="boton-pegar">o pegar el texto</button>
+            <button type="button" class="boton mv-presiona" id="boton-elegir">Elegir un .docx</button>
+            <button type="button" class="boton fantasma claro-sobre-acento mv-presiona" id="boton-pegar">o pegar el texto</button>
           </span>
         </span>
         <input type="file" id="archivo" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
       </div>
-      <p class="ayuda-chica privado">🔒 Tu archivo se lee aquí mismo, en este dispositivo. No se sube a ninguna parte.</p>
+      <p class="ayuda-chica privado mv-entra" style="--i:1">🔒 Tu archivo se lee aquí mismo, en este dispositivo. No se sube a ninguna parte.</p>
       <div id="cargando" class="vacio" hidden>Leyendo el documento…</div>
       <div id="error-carga" class="aviso alerta" hidden><p></p></div>
       <div id="recientes"></div>
       <h2 class="titulo-seccion">Qué reviso</h2>
       <div class="que-reviso">
-        <div class="tarjeta-mini"><b>Citas ↔ referencias</b><span>Citas sin referencia, referencias sin citar, años y letras (2020a) que no cuadran, y siglas como OMS.</span></div>
-        <div class="tarjeta-mini"><b>Cómo se cita</b><span>«et al.» desde la primera cita con tres autores o más, «y» o «&», la coma antes del año, el orden dentro del paréntesis y la página en las citas textuales.</span></div>
-        <div class="tarjeta-mini"><b>La lista de referencias</b><span>Orden alfabético, sangría francesa, iniciales, DOI como enlace, cursivas, títulos en tipo oración, mismos autores y año sin letra.</span></div>
-        <div class="tarjeta-mini"><b>Tablas, figuras y títulos</b><span>Numeración seguida, que cada una se mencione en el texto, «Tabla 2» con mayúscula, y niveles de títulos sin saltos.</span></div>
+        <div class="tarjeta-mini mv-entra" style="--i:2"><b>Citas ↔ referencias</b><span>Citas sin referencia, referencias sin citar, años y letras (2020a) que no cuadran, y siglas como OMS.</span></div>
+        <div class="tarjeta-mini mv-entra" style="--i:3"><b>Cómo se cita</b><span>«et al.» desde la primera cita con tres autores o más, «y» o «&», la coma antes del año, el orden dentro del paréntesis y la página en las citas textuales.</span></div>
+        <div class="tarjeta-mini mv-entra" style="--i:4"><b>La lista de referencias</b><span>Orden alfabético, sangría francesa, iniciales, DOI como enlace, cursivas, títulos en tipo oración, mismos autores y año sin letra.</span></div>
+        <div class="tarjeta-mini mv-entra" style="--i:5"><b>Tablas, figuras y títulos</b><span>Numeración seguida, que cada una se mencione en el texto, «Tabla 2» con mayúscula, y niveles de títulos sin saltos.</span></div>
       </div>
       <p class="ayuda-chica">Lee las citas escritas a mano y también las de Zotero o Mendeley. Si tu trabajo está en Google Docs: Archivo → Descargar → Microsoft Word (.docx). Un .doc viejo hay que guardarlo antes como .docx.</p>
     </section>
@@ -99,8 +106,8 @@
           <p class="resumen-chico" id="resumen-archivo"></p>
         </div>
         <div class="espaciador"></div>
-        <button type="button" class="boton" id="boton-copiar">Copiar informe</button>
-        <button type="button" class="boton" id="boton-descargar">Descargar informe</button>
+        <button type="button" class="boton mv-presiona" id="boton-copiar">Copiar informe</button>
+        <button type="button" class="boton mv-presiona" id="boton-descargar">Descargar informe</button>
       </div>
       <div class="cifras" id="cifras"></div>
       <div id="aviso-pegado" class="aviso-sin-datos" hidden><p>Con texto pegado no puedo revisar cursivas, negritas ni la sangría francesa. Para revisarlo todo, suelta el .docx.</p></div>
@@ -117,14 +124,14 @@
     </section>
   </main>
 
-  <nav class="barra-inferior barra-tres" aria-label="Secciones" id="barra-inferior" hidden>
+  <nav class="barra-inferior barra-tres mv-vt-barra" aria-label="Secciones" id="barra-inferior" hidden>
     <a href="#avisos" data-vista="avisos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Avisos</span></a>
     <a href="#citas" data-vista="citas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4H8c0 2 1 3 3 3M15 7h4v4h-3c0 2 1 3 3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Citas</span></a>
     <a href="#documento" data-vista="documento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Documento</span></a>
   </nav>
 
   <!-- Pegar texto -->
-  <dialog id="dialogo-pegar" class="dialogo-ancho">
+  <dialog id="dialogo-pegar" class="dialogo-ancho mv-dialogo">
     <form method="dialog">
       <div class="dialogo-cuerpo">
         <h2>Pegar el texto</h2>
@@ -132,22 +139,22 @@
         <textarea id="texto-pegado" rows="14" class="caja-texto" placeholder="Pega aquí tu texto…"></textarea>
       </div>
       <div class="dialogo-pie">
-        <button type="submit" class="boton" value="cancelar">Cancelar</button>
-        <button type="submit" class="boton primario" value="revisar" id="boton-revisar-pegado">Revisar</button>
+        <button type="submit" class="boton mv-presiona" value="cancelar">Cancelar</button>
+        <button type="submit" class="boton primario mv-presiona" value="revisar" id="boton-revisar-pegado">Revisar</button>
       </div>
     </form>
   </dialog>
 
   <!-- Detalle de una cita o referencia -->
-  <dialog id="dialogo-detalle">
+  <dialog id="dialogo-detalle" class="mv-dialogo">
     <form method="dialog">
       <div class="dialogo-cuerpo" id="detalle-cuerpo"></div>
-      <div class="dialogo-pie"><button type="submit" class="boton primario">Listo</button></div>
+      <div class="dialogo-pie"><button type="submit" class="boton primario mv-presiona">Listo</button></div>
     </form>
   </dialog>
 
   <!-- Ajustes -->
-  <dialog id="dialogo-ajustes">
+  <dialog id="dialogo-ajustes" class="mv-dialogo">
     <form method="dialog">
       <div class="dialogo-cuerpo">
         <h2>Ajustes</h2>
@@ -164,6 +171,15 @@
             <button type="button" data-tema="negro">Negro</button>
           </div>
         </div>
+        <div class="ajustes-seccion" id="seccion-tono" hidden>
+          <h3>Tono</h3>
+          <div id="opciones-tono"></div>
+        </div>
+        <div class="ajustes-seccion">
+          <h3>Movimiento</h3>
+          <div id="opciones-movimiento"></div>
+          <p class="ap-ayuda">Suave deja solo fundidos. Apagado quita todo el movimiento en todas tus apps de este equipo.</p>
+        </div>
         <div class="ajustes-seccion">
           <h3>Idioma del trabajo</h3>
           <div class="segmentado" id="opciones-idioma">
@@ -176,15 +192,16 @@
         <div class="ajustes-seccion">
           <h3>Revisiones recientes</h3>
           <p class="ayuda-chica">Guardo solo el nombre del archivo y las cifras, nunca el texto.</p>
-          <button type="button" class="boton peligro" id="boton-borrar-recientes">Borrar la lista</button>
+          <button type="button" class="boton peligro mv-presiona" id="boton-borrar-recientes">Borrar la lista</button>
         </div>
         <p class="ayuda-chica">Revisor APA <span id="version"></span> · funciona sin internet una vez abierto.</p>
       </div>
-      <div class="dialogo-pie"><button type="submit" class="boton primario">Listo</button></div>
+      <div class="dialogo-pie"><button type="submit" class="boton primario mv-presiona">Listo</button></div>
     </form>
   </dialog>
 
-  <div id="toast" class="toast" hidden></div>
-  <script type="module" src="js/app.js?v=0.1.0"></script>
+  <div id="toast" class="toast mv-aviso" role="status" hidden></div>
+  <button class="mv-arriba" type="button" aria-label="Volver arriba">↑</button>
+  <script type="module" src="js/app.js?v=0.2.0"></script>
 </body>
 </html>
